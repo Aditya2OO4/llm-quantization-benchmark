@@ -55,7 +55,10 @@ def export_model(model: nn.Module, path: Path, scheme: str) -> dict:
 def load_exported(path: Path, model_dir: Path) -> nn.Module:
     """Rebuild a runnable model from an exported file (the HF config supplies the architecture only)."""
     from transformers import AutoConfig, AutoModelForCausalLM
-    from transformers.modeling_utils import no_init_weights
+    try:
+        from transformers.initialization import no_init_weights  # transformers 5
+    except ImportError:
+        from transformers.modeling_utils import no_init_weights  # transformers 4
 
     config = AutoConfig.from_pretrained(str(model_dir))
     with no_init_weights():  # weights are about to be replaced, so skip random initialisation
